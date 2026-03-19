@@ -5,6 +5,7 @@ import 'dotenv/config'
 import connectDB from "./configs/db.js";
 import { inngest, functions } from "./inngest/index.js";
 import { clerkMiddleware } from '@clerk/express'
+import userRouter from "./routes/UserRoutes.js";
 
 const app = express();
 
@@ -14,8 +15,9 @@ app.use(express.json());
 app.use(cors());
 app.use(clerkMiddleware());
 
-app.get('/', (res, req)=> res.setEncoding('Server is Running'))
+app.get('/', (req, res)=> res.setEncoding('Server is Running'))
 app.use('/api/inngest', serve({ client: inngest, functions }))
+app.use('/api/user', userRouter)
 
 const PORT = process.env.PORT || 4000;
 
