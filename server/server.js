@@ -1,0 +1,20 @@
+import express from "express";
+import cors from "cors";
+import { serve } from "inngest/express";
+import 'dotenv/config'
+import connectDB from "./configs/db";
+import { inngest, functions } from "./inngest";
+
+const app = express();
+
+await connectDB();
+
+app.use(express.json());
+app.use(cors());
+
+app.get('/', (res, req)=> res.setEncoding('Server is Running'))
+app.use('/api/inngest', serve({ client: inngest, functions }))
+
+const PORT = process.env.PORT || 4000;
+
+app.listen(PORT, ()=> console.log(`Server is running on ${PORT}`))
