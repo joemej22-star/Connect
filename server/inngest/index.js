@@ -1,5 +1,5 @@
 import { Inngest } from "inngest";
-import User from "../Models/User.js";
+import User from "../Models/User";
 
 // Create a client to send and receive events
 export const inngest = new Inngest({ id: "pingup-app" });
