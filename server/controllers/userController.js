@@ -1,8 +1,6 @@
-import { LetterText } from "lucide-react";
 import User from "../Models/User.js";
 import fs from 'fs'
 import Connection from "../Models/Connection.js";
-import { connection } from "mongoose";
 import imagekit from "../configs/ImageKit.js";
 
 
