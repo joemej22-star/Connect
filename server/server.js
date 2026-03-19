@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { serve } from "inngest/express";
 import 'dotenv/config'
-import connectDB from "./configs/db";
+import connectDB from "./configs/db.js";
 import { inngest, functions } from "./inngest";
 
 const app = express();
