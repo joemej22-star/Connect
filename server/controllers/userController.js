@@ -96,7 +96,7 @@ export const updateUserData = async (req, res) => {
 export const discoverUsers = async (req, res) => {
     try {
         const { userId } = await req.auth();
-        const { Input } = req.body;
+        const { input } = req.body;
 
         const allUsers = await User.find(
             {
