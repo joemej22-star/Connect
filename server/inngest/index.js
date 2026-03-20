@@ -2,6 +2,8 @@ import { Inngest } from "inngest";
 import User from "../Models/User.js";
 import Connection from "../Models/Connection.js";
 import sendEmail from "../configs/nodeMailer.js";
+import Story from "../Models/Story.js";
+import Message from "../Models/Message.js";
 
 // Create a client to send and receive events
 export const inngest = new Inngest({ id: "pingup-app" });
@@ -116,11 +118,64 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
     }
 )
 
+// Inngest function to delete story after 24 hours
+const deleteStory = inngest.createFunction(
+    {id: 'story-delete'},
+    { event: 'app.story.delete' },
+    async ({ event, step }) => {
+        const { storyId } = event.data;
+        const in24Hours = new Date(Date.now() + 24 * 60 * 60 * 1000)
+        await step.sleepUntil('wait-for-24-hours', in24Hours)
+        await step.run("delete-story", async () => {
+            await Story.findByIdAndDelete(storyId)
+            return { message: "Story deleted." }
+        })
+    }
+)
+
+const sendNotificationOfUnseenMessages = inngest.createFunction(
+    {id: 'send-unseen-messages-notification'},
+    {cron: "TZ=America/New_York 0 9 * * *"}, // Every Day 9 AM
+    async ({step}) => {
+        const message = await Message.find({seen: false}).populate('to_user_id');
+        const unseenCount = {}
+
+        message.map(message=> {
+            unseenCoun[message.to_user_id._id] = (unssenCount[message.to_user_id._id] || 0)
+            + 1;
+        })
+
+        for (const userId in unseenCount) {
+            const user = await User.findById(userId);
+
+            const subject = `You Have ${unseenCount[userId]} unseen messages`;
+            
+            const body = `
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <h2>Hi ${connection.to_user_id.fullname},</h2>
+            <p>You have ${unseenCount[userId]} unseen messages</p>
+            <p>Click <a href="${process.env.FRONTEND_URL}/connections" style="color: #10b981;">here</a> to accept or reject the request</p>
+            <br/>
+            <p>Tanks,<br/>PingUp - Stay Connected</p>
+        </div>`;
+
+            await sendEmail9({
+                to: user.email,
+                subject,
+                body
+            })
+        }
+        return {}
+    }
+)
+
 
 // Create an empty array where we'll export future Inngest functions
 export const functions = [
     syncUserCreation,
     syncUserUpdation,
     syncUserDeletion,
-    sendNewConnectionRequestReminder
+    sendNewConnectionRequestReminder,
+    deleteStory,
+    sendNotificationOfUnseenMessages
 ];
