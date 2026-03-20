@@ -9,11 +9,23 @@ const Feed = () => {
 
   const [feeds,setfeeds] = useState([])
   const [loading, setLoading] = useState(true)
+  const {getToken} = useAuth()
 
-  const fetchFeeds = async (params) => (
-    setfeeds(dummyPostsData),
+  const fetchFeeds = async () => {
+    try {
+      setLoading(true)
+      const {data} = await api.get('/api/post/feed', {headers: {Authorization: `Bearer ${await getToken()}`}})
+
+      if (data.success) {
+        setfeeds(data.posts)
+      }else{
+        toast.error(data.message)
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
     setLoading(false)
-  )
+  }
 
   useEffect(()=>{
     fetchFeeds()
