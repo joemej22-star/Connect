@@ -1,6 +1,6 @@
 import { Users, UserCheck, UserPlus, UserRoundPen, MessageSquare} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux';
 import { useAuth } from '@clerk/react';
 import { fetchConnections } from '../features/connections/connectionsSlice.js';
@@ -78,14 +78,14 @@ const Connections = () => {
           </div>
 
           {/* Tabs */}
-          <div className='inline-flex flex-wrap items-center border border-gray=200 rounded-md p-1 bg-white shadow-sm'>
+          <div className='inline-flex flex-wrap items-center border border-gray-200 rounded-md p-1 bg-white shadow-sm'>
             {
               dataArray.map((tab)=>(
             <button onClick={()=> setCurrentTab(tab.label)} key={tab.label} className={`flex items-center py-3 px-1 text-sm rounded-md transition-colors ${currentTab === tab.label ? 'bg-white font-medium text-black' : 'text-gray-500 hover:text-black'}`}>
               <tab.icon className='w-4 h-4'/>
               <span className='ml-1'>{tab.label}</span>
               {tab.count !== undefined && (
-                <span className='ml-2 text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full'>{tab.count}</span>          
+                <span className='ml-2 text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full'>{tab.value.length}</span>          
                 )}
               </button>
             ))
@@ -116,14 +116,14 @@ const Connections = () => {
                   }
                   {
                     currentTab === 'Pending' && (
-                      <button onClick={()=> acceptConnection(user._id)} className='w-full p-2 text-sm rounded bg-slate-100 hover:bg-slate-200 text-block active:scale-95 transition cursor-pointer'>
+                      <button onClick={()=> acceptConnection(user._id)} className='w-full p-2 text-sm rounded bg-slate-100 hover:bg-slate-200 text-black active:scale-95 transition cursor-pointer'>
                         Accept
                       </button>
                     )
                   }
                   {
                     currentTab === 'Connections' && (
-                      <button onClick={()=> navigate(`/messages/${user._id}`)} className='w-full p-2 text-sm rounded bg-slate-100 hover:bg-slate-200 text-block active:scale-95 transition cursor-pointer flex items-center justify-center gap-1'>
+                      <button onClick={()=> navigate(`/messages/${user._id}`)} className='w-full p-2 text-sm rounded bg-slate-100 hover:bg-slate-200 text-black active:scale-95 transition cursor-pointer flex items-center justify-center gap-1'>
                         <MessageSquare className='w-4 h-4'/>
                         Message
                       </button>

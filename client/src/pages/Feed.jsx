@@ -5,6 +5,8 @@ import StoriesBar from '../components/StoriesBar';
 import PostCard from '../components/PostCard';
 import RecentMessages from '../components/RecentMessages';
 import api from '../api/axios';
+import { useAuth } from '@clerk/react';
+import toast from 'react-hot-toast';
 
 const Feed = () => {
 

@@ -5,6 +5,8 @@ import Loading from "../components/Loading";
 import { useAuth } from '@clerk/react';
 import { fetchUser } from '../features/user/userSlice.js';
 import api from '../api/axios.js';
+import { useDispatch } from 'react-redux';
+import toast from 'react-hot-toast';
 
 const Discover = () => {
 
@@ -17,7 +19,6 @@ const Discover = () => {
   const handleSearch = async (e) => {
     try {
       setUsers([])
-      setLoading(true)
       const {data} = await api.post('/api/user/discover', {input}, {headers: {Authorization: `Bearer ${await getToken()}`}})
       data.success ? setUsers(data.users) : toast.error(data.message)
         setLoading(false)
