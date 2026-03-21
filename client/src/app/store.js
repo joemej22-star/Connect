@@ -4,7 +4,7 @@ import connectionsReducer from '../features/connections/connectionsSlice.js';
 import messagesReducer from '../features/messages/messagesSlice.js';
 
 export const store = configureStore({
-    reducers : {
+    reducer : {
         user: userReducer,
         connections: connectionsReducer,
         messages: messagesReducer
