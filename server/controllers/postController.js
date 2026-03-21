@@ -66,7 +66,7 @@ export const getFeedPosts = async (req, res) => {
 }
 
 // Like Post
-export const LikePost = async (req, res) => {
+export const likePost = async (req, res) => {
     try {
         const { userId } = req.auth()
         const { postId } = req.body;
