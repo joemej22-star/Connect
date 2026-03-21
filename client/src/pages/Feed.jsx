@@ -40,7 +40,7 @@ const Feed = () => {
         <div>
           <StoriesBar />
           <div className='py-4 space-y-6'>
-            {feeds.map((post)=>(
+            {feeds?.map((post)=>(
               <PostCard key={post._id} post={post}/>
             ))}
           </div>
