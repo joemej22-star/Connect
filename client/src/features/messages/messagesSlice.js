@@ -1,39 +1,42 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import api from '../../api/axios.js';
+import api from "../../api/axios";
 
 const initialState = {
-    message: []
-}
+    messages: []
+};
 
-export const fetchMessages = createAsyncThunk('messages/fetchMessages', async ({token, userId}) => {
-    const { data } = await api.post('/api/message/get', {id: userId}, {headers: {Authorization: `Bearer ${await getToken()}`}
-    })
-    return data.success ? data : null
-})
+export const fetchMessages = createAsyncThunk(
+    'messages/fetchMessages',
+    async ({ token, userId }) => {
+        const { data } = await api.post(
+            '/api/message/get',
+            { id: userId },
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return data.success ? data.messages : [];
+    }
+);
 
 const messagesSlice = createSlice({
     name: 'messages',
     initialState,
-    reducer: {
-        setMessages: (state, action)=>{
+    reducers: {
+        setMessages: (state, action) => {
             state.messages = action.payload;
         },
-        addMessage: (state, action)=>{
-            state.messages = [...state.messages, action.payload]
+        addMessage: (state, action) => {
+            state.messages.push(action.payload);
         },
-        resetMessages: (state)=>{
+        resetMessages: (state) => {
             state.messages = [];
         },
     },
-    extraReducers: (builder)=>{
-        builder.addCase(fetchMessages.fulfilled, (state, action)=>{
-            if(action.payload){
-                state.messages = action.payload.messages
-            }
-        })
-    }
-})
+    extraReducers: (builder) => {
+        builder.addCase(fetchMessages.fulfilled, (state, action) => {
+            state.messages = action.payload || [];
+        });
+    },
+});
 
-export const {setMessages, addMessage, resetMessages} = messagesSlice.actions;
-
-export default messagesSlice.reducer
+export const { setMessages, addMessage, resetMessages } = messagesSlice.actions;
+export default messagesSlice.reducer;
