@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 
 // Create a transporter object using SMTP settings
-const transporter = nodewmailer.createTransport({
+const transporter = nodemailer.createTransport({
     host: "smtp-relay.brevo.com",
     port: 587,
     auth: {
