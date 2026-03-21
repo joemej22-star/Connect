@@ -3,7 +3,6 @@ import fs from 'fs'
 import Post from '../Models/Post.js';
 import Connection from "../Models/Connection.js";
 import imagekit from "../configs/ImageKit.js";
-import Post from "../Models/Post.js";
 import { inngest } from "../inngest/index.js";
 
 
