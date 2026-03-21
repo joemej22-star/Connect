@@ -85,7 +85,7 @@ export const updateUserData = async (req, res) => {
             updatedData.cover_photo = url;
         }
 
-        const user = await User.findByIdAndUpdate(userId, updataedData, {new : true})
+        const user = await User.findByIdAndUpdate(userId, updatedData, {new : true})
 
         res.json({success: true, user, message: 'Profile updated successfully'})
 
@@ -127,7 +127,7 @@ export const followUser = async (req, res) => {
         const { userId } = await req.auth();
         const { id } = req.body;
 
-        const user = await User.findbyId(userId)
+        const user = await User.findById(userId)
 
         if(user.following.includes(id)){
             return res.json({ success: false, message: 'You are already following this user'})
@@ -154,7 +154,7 @@ export const unfollowUser = async (req, res) => {
         const { userId } = await req.auth();
         const { id } = req.body;
 
-        const user = await User.findbyId(userId)
+        const user = await User.findById(userId)
 
         user.following = user.following.filter(user=> user !== id);
         await user.save()
@@ -178,7 +178,7 @@ export const sendConnectionRequest = async (req, res) => {
         const { id } = req.body;
 
         // Check if user has sent more than 20 connection requests in the last 24 hours
-        const last24Hous = new Date(Date.now() - 24 * 60 * 60 * 1000)
+        const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000)
         const connectionRequests = await Connection.find({from_user_id: userId, created_at: { $gt: last24Hours}})
         if(connectionRequests.length >=20){
             return res.json({success: false, message: 'You have sent more than 20 connection requests in the last 24 hours'})
@@ -193,7 +193,7 @@ export const sendConnectionRequest = async (req, res) => {
         })
 
         if(!connection){
-            const newConenction = await Connection.create({
+            const newConnection = await Connection.create({
                 from_user_id: userId,
                 to_user_id: id
             })
@@ -223,7 +223,7 @@ export const getUserConnections = async (req, res) => {
 
         const connections = user.connections
         const followers = user.followers
-        const following = user.follpwing
+        const following = user.following
 
         const pendingConnections = (await Connection.find({to_user_id: userId, status: 'pending'}).populate('from_user_id')).map(connection=>connection.from_user_id)
 
@@ -245,7 +245,7 @@ export const acceptConnectionRequest = async (req, res) => {
         const connection = await Connection.findOne({from_user_id: id, to_user_id: userId})
 
         if(!connection){
-            return res.jeson({success: false, message: 'Connection not found'})
+            return res.json({success: false, message: 'Connection not found'})
         }
 
         const user = await User.findById(userId);
@@ -275,7 +275,7 @@ export const getUserProfiles = async (req, res) => {
         if(!profile){
             return res.json({ success: false, message: "Profile not found" });
         }
-        const post = await Post.find({user: ProfileId}).populate('user')
+        const post = await Post.find({user: profileId}).populate('user')
 
         rs.json({success: true, profile, posts})
     } catch (error) {

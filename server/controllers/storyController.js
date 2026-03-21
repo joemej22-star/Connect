@@ -15,7 +15,7 @@ export const addUserStory = async (req, res) => {
         // Upload media to imagekit
         if(media_type === 'image' || media_type === 'video'){
             const fileBuffer = fs.readFileSync(media.path)
-            const respose = await imagekit.upload({
+            const response = await imagekit.upload({
                 file: fileBuffer,
                 fileName: media.originalname,
             })
@@ -48,7 +48,7 @@ export const addUserStory = async (req, res) => {
 export const getStories = async (req, res) => {
     try {
         const { userId } = req.auth();
-        const user = await User.findbyId(userId)
+        const user = await User.findById(userId)
 
         // User connections and followings
         const userIds = [userId, ...user.connections, ...user.following]
@@ -57,7 +57,7 @@ export const getStories = async (req, res) => {
             user: {$in: userIds}
         }).populate('user').sort({ createdAt: -1 });
         
-        rs.json({ success: true, stories });
+        res.json({ success: true, stories });
     } catch (error) {
         console.log(error);
         res.json({ success: false, message: error.message });

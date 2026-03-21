@@ -1,13 +1,14 @@
 import fs from "fs";
 import imagekit from "../configs/ImageKit.js";
 import Post from "../Models/Post.js";
+import { User } from "lucide-react";
 
 
 // Add Post
 export const  addPost = async (req, res) => {
     try {
-        const { userId } = req.Auth();
-        const { content , post_type } = req.bofy;
+        const { userId } = req.auth();
+        const { content , post_type } = req.body;
         const images = req.files
 
         let image_urls = []
@@ -18,7 +19,7 @@ export const  addPost = async (req, res) => {
                     const fileBuffer = fs.readFileSync(image.path)
                     const response = await imagekit.upload({
                         file: fileBuffer,
-                        fileName: profile.originalname,
+                        fileName: image.originalname,
                         folder: "posts",
                     })
         
@@ -56,7 +57,7 @@ export const getFeedPosts = async (req, res) => {
 
         // User connections and followings
         const userIds = [userId, ...user.connections, ...user.following]
-        const posts = await Post.find({user: {$In: userIds}}).populate('user').sort({createdAt: -1});
+        const posts = await Post.find({user: {$in: userIds}}).populate('user').sort({createdAt: -1});
 
         res.json({success: true, posts})
     } catch (error) {
@@ -73,13 +74,13 @@ export const likePost = async (req, res) => {
 
         const post = await Post.findById(postId)
 
-        if(post.likes_cunt.includes(userId)){
+        if(post.likes_count.includes(userId)){
             post.likes_count = post.likes_count.filter(user => user !== userId)
             await post.save()
             res.json({ success: true, message: 'Post unliked' });
         }else{
             post.likes_count.push(userId)
-            await pots.save()
+            await post.save()
             res.json({ success: true, message: 'Post liked' });
         }
 

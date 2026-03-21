@@ -21,7 +21,7 @@ export const sseController = (req, res) => {
     connections[userId] = res
 
     // Send an initial event to the client
-    res.write('log: Connected to SSE stream\n\n')
+    res.write('data: Connected to SSE stream\n\n')
 
     // Handle client disconnection
     req.on('close', ()=>{
@@ -34,7 +34,7 @@ export const sseController = (req, res) => {
 // Send Message
 export const sendMessage = async (req, res) => {
     try {
-        const { userId } = reeq.auth();
+        const { userId } = req.auth();
         const { to_user_id, text } = req.body;
         const image = req.file;
 
@@ -45,7 +45,7 @@ export const sendMessage = async (req, res) => {
             const fileBuffer = fs.readFileSync(image.path);
             const response = await imagekit.upload({
                 file: fileBuffer,
-                fileName: image.originalName,
+                fileName: image.originalname,
             });
             media_url = imagekit.url({
                 path: response.filePath,
@@ -65,7 +65,7 @@ export const sendMessage = async (req, res) => {
             media_url
         })
 
-        res.json({ success: true, message })
+        res.json({ success: true, messages })
         
         // Send Message to to_user_id using SSE
 
@@ -94,9 +94,9 @@ export const getChatMessages = async (req, res) => {
             ]
         }).sort({created_at: -1 })
         //mark messages as seen
-        await Message.updatemany({from_user_id: to_user_id, to_user_id: userId}, {seen: true})
+        await Message.updateMany({from_user_id: to_user_id, to_user_id: userId}, {seen: true})
 
-        res.json({ success: true, message });
+        res.json({ success: true, messages });
     } catch (error) {
         console.log(error);
         res.json({ success: false, message: error.message });
@@ -108,7 +108,7 @@ export const getChatMessages = async (req, res) => {
             const { userId } = req.auth();
             const messages = await Message.find({to_user_id: userId}).populate('from_user_id to_user_id').sort({ created_at: -1 });
 
-        res.json({ success: true, message });
+        res.json({ success: true, messages });
     } catch (error) {
         console.log(error);
         res.json({ success: false, message: error.message });

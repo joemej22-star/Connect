@@ -70,12 +70,12 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
         const {connectionId} = event.data;
 
         await step.run('send-connection-request-mail', async () => {
-            const connection = await Connection/findById(connectionId).populate('from_user_id to_user_id');
+            const connection = await Connection.findById(connectionId).populate('from_user_id to_user_id');
             const subject = 'New Connection Request';
             const body = `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
             <h2>Hi ${connection.to_user_id.fullname},</h2>
-            <p>You have new connection request from ${connection.from_user_id.full_name} - @${conenction.from_user_id.username}</p>
+            <p>You have new connection request from ${connection.from_user_id.full_name} - @${connection.from_user_id.username}</p>
             <p>Click <a href="${process.env.FRONTEND_URL}/connections" style="color: #10b981;">here</a> to accept or reject the request</p>
             <br/>
             <p>Tanks,<br/>PingUp - Stay Connected</p>
@@ -121,7 +121,7 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
 // Inngest function to delete story after 24 hours
 const deleteStory = inngest.createFunction(
     {id: 'story-delete'},
-    { event: 'app.story.delete' },
+    { event: 'app/story.delete' },
     async ({ event, step }) => {
         const { storyId } = event.data;
         const in24Hours = new Date(Date.now() + 24 * 60 * 60 * 1000)
@@ -141,7 +141,7 @@ const sendNotificationOfUnseenMessages = inngest.createFunction(
         const unseenCount = {}
 
         message.map(message=> {
-            unseenCoun[message.to_user_id._id] = (unssenCount[message.to_user_id._id] || 0)
+            unseenCount[message.to_user_id._id] = (unseenCount[message.to_user_id._id] || 0)
             + 1;
         })
 
@@ -159,7 +159,7 @@ const sendNotificationOfUnseenMessages = inngest.createFunction(
             <p>Tanks,<br/>PingUp - Stay Connected</p>
         </div>`;
 
-            await sendEmail9({
+            await sendEmail({
                 to: user.email,
                 subject,
                 body
