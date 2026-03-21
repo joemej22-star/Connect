@@ -7,7 +7,7 @@ const UserProfileInfo = ({user, posts, profileId, setShowEdit}) =>  {
     <div className='relative py-4 px-6 md:px-8 bg-white'>
         <div className='flex flex-col md:flex-row items-start gap-6'>
 
-            <div className='w-32 h-32 border-4 border-white shadow-lg abosolute -top-16 rounded-full'>
+            <div className='w-32 h-32 border-4 border-white shadow-lg absolute -top-16 rounded-full'>
                 <img src={user.profile_picture} alt="" className='absolute rounded-full z-2'/>
             </div>
 
@@ -32,11 +32,11 @@ const UserProfileInfo = ({user, posts, profileId, setShowEdit}) =>  {
         <div className='flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-500 mt-4'>
           <span className='flex items-center gap-1.5'>
             <MapPin className='w-4 h-4'/>
-            {user.location ? user.loaction : 'Add location'}
+            {user.location ? user.location : 'Add location'}
           </span>
           <span className='flex items-center gap-1.5'>
             <Calendar className='w-4 h-4'/>
-            Joined <span className='font-medium'>{moment(user.createAt).fromNow()}</span>
+            Joined <span className='font-medium'>{moment(user.createdAt).fromNow()}</span>
           </span>
         </div>
         <div className='flex items-center gap-6 mt-6 border-t border-gray-200 pt-4'>

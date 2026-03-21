@@ -17,6 +17,7 @@ const RecentMessages = () => {
           if(data.success){
             // Group messages by sender and get the latest message for each semder
             const groupedMessages = data.messages.reduce((acc, message)=>{
+              const senderId = message.from_user_id._id;
               if(!acc[senderId] || new Date(message.createdAt) > new Date(acc[senderId].createdAt)){
                 acc[senderId] = message
               }
@@ -38,8 +39,8 @@ const RecentMessages = () => {
     useEffect(()=>{
       if(user){
         fetchRecentMessages()
-        setInterval(fetchRecentMessages, 30000)
-        return ()=> (clearInterval())
+        const intervalId = setInterval(fetchRecentMessages, 30000)
+        return ()=> (clearInterval(intervalId))
       }
 
     }, [user])

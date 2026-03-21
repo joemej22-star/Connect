@@ -31,7 +31,7 @@ const StoryModal = ({setShowModal, fetchStories}) => {
                 }
                 const video = document.createElement('video');
                 video.preload = 'metadata';
-                video.outloadedmetadata = ()=>{
+                video.onloadedmetadata = ()=>{
                     window.URL.revokeObjectURL(video.src)
                     if(video.duration > MAX_VIDEO_DURATION){
                         toast.error("Video duration cannot exceed 1 minute.")
@@ -69,7 +69,7 @@ const StoryModal = ({setShowModal, fetchStories}) => {
 
         const token = await getToken();
         try {
-            const {data} = await api.get('/api/post/create', formData, {headers: {Authorization: `Bearer ${await getToken()}`}})
+            const {data} = await api.post('/api/post/create', formData, {headers: {Authorization: `Bearer ${await getToken()}`}})
 
             if (data.success){
                 setShowModal(false)
@@ -86,7 +86,7 @@ const StoryModal = ({setShowModal, fetchStories}) => {
   return (
     <div className='fixed inset-0 z-110 min-h-screen bg-black/80 backdrop-blur text-white flex items-center justify-center p-4'>
         <div className='w-full max-w-md'>
-            <div className='text-center mb-4 flex items-center justfiy-between'>
+            <div className='text-center mb-4 flex items-center justify-between'>
                 <button onClick={()=> setShowModal(false)}className='text-white p-2 cursor-pointer'>
                     <ArrowLeft />
                 </button>
@@ -113,7 +113,7 @@ const StoryModal = ({setShowModal, fetchStories}) => {
                     <button key={color} className='h-6 w-6 rounded-full ring cursor-pointer' style={{backgroundColor: color}} onClick={()=>setBackground(color)}/>
                 ))}
             </div>
-            <div className='flex gap=2 mt-5'>
+            <div className='flex gap-2 mt-5'>
                 <button onClick={()=>{setMode('text'); setMedia(null); setPreviewUrl(null)}} className={`flex-1 flex items-center justify-center gap-2 p-2 rounded ${
               mode === 'text'
                 ? "bg-white text-black"

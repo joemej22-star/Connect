@@ -4,6 +4,7 @@ import moment from "moment";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from 'react-redux';
 import api from "../api/axios";
+import { toast } from 'react-hot-toast';
 
 const PostCard = ({ post }) => {
 
@@ -18,7 +19,7 @@ const PostCard = ({ post }) => {
 
   const handleLikes = async () => {
     try {
-      const {data} = await api.get('/api/post/like', {postId: post._id}, {headers: {Authorization: `Bearer ${await getToken()}`}})
+      const {data} = await api.get('/api/post/like', {params: {postId: post._id}, headers: {Authorization: `Bearer ${await getToken()}`}})
 
       if (data.success){
         toast.error(data.message)
@@ -87,7 +88,7 @@ const PostCard = ({ post }) => {
         <div className="flex items-center gap-1">
           <Heart
             className={`w-4 h-4 cursor-pointer ${
-              likes.includes(currentUser.id) ? "text-red-500 fill-red-500" : ""
+              likes.includes(currentUser._id) ? "text-red-500 fill-red-500" : ""
             }`}
             onClick={handleLikes}
           />

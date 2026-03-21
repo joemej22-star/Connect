@@ -39,14 +39,14 @@ const ProfileModal = ({setShowEdit}) => {
 
             setShowEdit(false)
         } catch (error) {
-            toast.error()
+            toast.error(error.message)
         }
     }
 
   return (
     <div className='fixed top-0 bottom-0 left-0 right-0 z-110 h-screen overflow-y-scroll bg-black/50'>
         <div className='max-w-2xl sm:py-6 mx-auto'>
-            <div className='bg-white runded-lg-shadowp-6'>
+            <div className='bg-white rounded-lg shadow p-6'>
                 <h1 className='text-2xl font-bold text-gray-900 mb-6'>Edit Profile</h1>
 
                 <form className='space-y-4' onSubmit={e=> toast.promise(
@@ -87,7 +87,7 @@ const ProfileModal = ({setShowEdit}) => {
 
                     <div>
                         <label className='block text-sm font-medium text-gray-700 mb-1'>Bio</label>
-                        <input rows={3} className='w-full p-3 border border-gray-200 rounded-lg' placeholder='Please enter a short bio' onChange={(e)=>setEditForm({...editForm, bio: e.target.value})} value={editForm.bio}/>
+                        <textarea rows={3} className='w-full p-3 border border-gray-200 rounded-lg resize-none' placeholder='Please enter a short bio' onChange={(e)=>setEditForm({...editForm, bio: e.target.value})} value={editForm.bio}/>
                     </div>
 
                     <div>
