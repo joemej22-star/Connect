@@ -8,6 +8,6 @@ const postSchema = new mongoose.Schema({
     likes_count: [{type: String, ref: 'User'}]
 }, {timestamps: true, minimize: false})
 
-const post = mongoose.model('Post', postSchema)
+const Post = mongoose.model('Post', postSchema)
 
 export default Post;
