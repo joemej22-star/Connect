@@ -6,7 +6,7 @@ import { protect } from '../middlewares/auth.js';
 
 const storyRouter = express.Router()
 
-storyRouter.post('/create', upload.single('media'), protect, addUserStory)
+storyRouter.post('/create', protect, upload.single('media'), addUserStory)
 storyRouter.get('/get', protect, getStories)
 
 export default storyRouter
