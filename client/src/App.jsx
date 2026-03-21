@@ -4,20 +4,20 @@ import { useUser, useAuth } from '@clerk/react';
 import { Toaster, toast } from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 
-import ChatBox from './pages/ChatBox';
-import Connections from './pages/Connections';
-import CreatePost from './pages/CreatePost';
-import Discover from './pages/Discover';
-import Feed from './pages/Feed';
-import Login from './pages/Login';
-import Messages from './pages/Messages';
-import Profile from './pages/Profile';
-import Layout from './pages/Layout';
-import Notification from './components/Notification';
+import ChatBox from './pages/ChatBox.jsx';
+import Connections from './pages/Connections.jsx';
+import CreatePost from './pages/CreatePost.jsx';
+import Discover from './pages/Discover.jsx';
+import Feed from './pages/Feed.jsx';
+import Login from './pages/Login.jsx';
+import Messages from './pages/Messages.jsx';
+import Profile from './pages/Profile.jsx';
+import Layout from './pages/Layout.jsx';
+import Notification from './components/Notification.jsx';
 
-import { fetchConnections } from './features/connections/connectionsSlice';
-import { fetchUser } from './features/user/userSlice';
-import { addMessage } from './features/messages/messagesSlice';
+import { fetchConnections } from './features/connections/connectionsSlice.js';
+import { fetchUser } from './features/user/userSlice.js';
+import { addMessage } from './features/messages/messagesSlice.js';
 
 const App = () => {
     const { user } = useUser();
