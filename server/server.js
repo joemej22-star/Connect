@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { serve } from "inngest/express";
-import 'dotenv/config'
+import 'dotenv/config';
 import connectDB from "./configs/db.js";
 import { inngest, functions } from "./inngest/index.js";
 import { clerkMiddleware } from '@clerk/express'
