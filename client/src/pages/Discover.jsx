@@ -27,7 +27,6 @@ const Discover = () => {
       }
       setLoading(false)
     }
-  }
 
   useEffect(()=>{
     getToken().then((token)=>{
@@ -68,5 +67,6 @@ const Discover = () => {
       </div>        
     </div>
   )
+}
 
 export default Discover
