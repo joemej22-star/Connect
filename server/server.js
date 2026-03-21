@@ -5,7 +5,7 @@ import 'dotenv/config';
 import connectDB from "./configs/db.js";
 import { inngest, functions } from "./inngest/index.js";
 import { clerkMiddleware } from '@clerk/express'
-import userRouter from "./routes/UserRoutes.js";
+import userRouter from "./routes/userRoutes.js";
 import postRouter from "./routes/postRoutes.js";
 import storyRouter from "./routes/storyRoutes.js";
 import messageRouter from "./routes/messageRoutes.js";
