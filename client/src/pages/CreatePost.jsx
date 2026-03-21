@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
-import { dummyUserData } from '../assets/assets/assets'
 import { Image, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import api from '../api/axios';
 
 const CreatePost = () => {
   

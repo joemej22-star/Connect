@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { dummyConnectionsData } from '../assets/assets/assets';
 import UserCard from '../components/UserCard';
 import { Search } from "lucide-react";
 import Loading from "../components/Loading";
-import { getToken, useAuth } from '@clerk/react';
+import { useAuth } from '@clerk/react';
 import { fetchUser } from '../features/user/userSlice.js';
+import api from '../api/axios.js';
 
 const Discover = () => {
 

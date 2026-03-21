@@ -1,6 +1,7 @@
 import { useAuth } from '@clerk/react'
 import { ArrowLeft, Sparkle, TextIcon, Upload } from 'lucide-react'
 import React, { useState } from 'react'
+import api from '../api/axios';
 
 const StoryModal = ({setShowModal, fetchStories}) => {
 

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import {X, Menu} from 'lucide-react';
-import {dummyUserData} from '../assets/assets/assets';
 import Loading from '../components/Loading';
 import { Outlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';

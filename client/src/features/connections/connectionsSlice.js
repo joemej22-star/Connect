@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import api from "../api";
+import api from "../../api/axios";
 import { useAuth } from "@clerk/react";
 
 const { getToken } = useAuth()

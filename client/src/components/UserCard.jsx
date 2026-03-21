@@ -1,8 +1,8 @@
 import { MapPin, MessageCircle, Plus, UserPlus } from 'lucide-react'
 import React from 'react'
-import { dummyUserData } from "../assets/assets/assets"
 import { useSelector } from 'react-redux';
 import { fetchUser } from '../features/user/userSlice';
+import api from '../api/axios';
 
 const UserCard = ({ user }) => {
     

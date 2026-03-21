@@ -1,9 +1,9 @@
 import { BadgeCheck, Heart, MessageCircle, Share } from "lucide-react";
 import React, { useState } from "react";
 import moment from "moment";
-import { dummyUserData } from "../assets/assets/assets";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from 'react-redux';
+import api from "../api/axios";
 
 const PostCard = ({ post }) => {
 

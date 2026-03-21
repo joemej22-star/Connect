@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { dummyPostsData, dummyUserData } from '../assets/assets/assets';
 import UserProfileInfo from '../components/UserProfileInfo';
-import { Calendar, Link, MapPin, PenBox } from 'lucide-react';
+import { Link } from 'lucide-react';
 import moment from 'moment';
 import ProfileModal from '../components/ProfileModal';
 import Loading from "../components/Loading";
 import PostCard from '../components/PostCard';
-import { getToken } from '@clerk/react';
 import { useAuth } from '@clerk/react';
 import { useSelector } from 'react-redux';
+import api from '../api/axios';
 
 const Profile = () => {
 

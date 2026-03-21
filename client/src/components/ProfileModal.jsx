@@ -1,5 +1,4 @@
 import React from 'react'
-import { dummyUserData } from "../assets/assets/assets";
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';

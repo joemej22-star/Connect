@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { dummyMessagesData, dummyUserData } from '../assets/assets/assets';
 import { ImageIcon, SendHorizonal } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { getToken, useAuth } from '@clerk/react';
+import { useAuth } from '@clerk/react';
 import { addMessage, fetchMessages, resetMessages } from '../features/messages/messagesSlice.js';
+import api from '../api/axios.js';
 
 const ChatBox = () => {
 

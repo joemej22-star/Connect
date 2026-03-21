@@ -2,8 +2,9 @@ import { Users, UserCheck, UserPlus, UserRoundPen, MessageSquare} from 'lucide-r
 import { useNavigate } from 'react-router-dom'
 import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux';
-import {  getToken, useAuth } from '@clerk/react';
+import { useAuth } from '@clerk/react';
 import { fetchConnections } from '../features/connections/connectionsSlice.js';
+import api from '../api/axios.js';
 
 const Connections = () => {
 

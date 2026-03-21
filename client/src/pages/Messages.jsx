@@ -1,7 +1,6 @@
-import React from 'react'
-import { dummyConnectionsData } from '../assets/assets/assets'
-import { Eye, MessagesSquare } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import React from 'react';
+import { Eye, MessagesSquare } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const Messages = () => {
 
