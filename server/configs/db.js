@@ -1,14 +1,14 @@
+// Using environment variables is recommended
 import mongoose from "mongoose";
+
+const uri = "mongodb+srv://joemej22_db_user:19w05derS@cluster0.0lzpq44.mongodb.net/Connect?retryWrites=true&w=majority";
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URL, {
-      dbName: "Connect",
-    });
-
+    await mongoose.connect(uri);
     console.log("MongoDB Connected");
   } catch (error) {
-    console.log(error);
+    console.error("MongoDB connection failed:", error);
   }
 };
 
