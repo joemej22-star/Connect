@@ -32,7 +32,7 @@ export const updateUserData = async (req, res) => {
         !username && (username = tempUser.username)
 
         if(tempUser.username !== username){
-            const user = User.findOne({username})
+            const user = await User.findOne({username})
             if(user){
                 //We'll not change the username if it's already taken
                 username = tempUser.username
@@ -71,7 +71,7 @@ export const updateUserData = async (req, res) => {
             const buffer = fs.readFileSync(cover.path)
             const response = await imagekit.upload({
                 file: buffer,
-                fileName: profile.originalname,
+                fileName: cover.originalname,
             })
 
             const url = imagekit.url({
@@ -249,11 +249,11 @@ export const acceptConnectionRequest = async (req, res) => {
         }
 
         const user = await User.findById(userId);
-        user.connectios.push(id);
+        user.connections.push(id);
         await user.save()
 
-        const toUser = await User.findById(Id);
-        user.connectios.push(userId);
+        const toUser = await User.findById(id);
+        toUser.connections.push(userId);
         await toUser.save()
 
         connection.status = 'accepted';
@@ -277,7 +277,7 @@ export const getUserProfiles = async (req, res) => {
         }
         const post = await Post.find({user: profileId}).populate('user')
 
-        rs.json({success: true, profile, posts})
+        res.json({success: true, profile, post})
     } catch (error) {
         console.log(error);
         res.json({success: false, message: error.message})
