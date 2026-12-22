@@ -5,8 +5,11 @@ import { protect } from '../middlewares/auth.js';
 
 const messageRouter = express.Router();
 
-messageRouter.get('/:userId', sseController)
-messageRouter.post('/send', protect, upload.single('image'), sendMessage)
-messageRouter.post('/get', protect, getChatMessages)
+// Identity comes from the validated Clerk session, not the URL.
+messageRouter.get('/stream', protect, sseController);
+// Keep the legacy URL, but only for its authenticated owner.
+messageRouter.get('/:userId', protect, sseController);
+messageRouter.post('/send', protect, upload.single('image'), sendMessage);
+messageRouter.post('/get', protect, getChatMessages);
 
-export default messageRouter
+export default messageRouter;

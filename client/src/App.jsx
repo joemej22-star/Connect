@@ -17,47 +17,60 @@ import Notification from './components/Notification.jsx';
 
 import { fetchConnections } from './features/connections/connectionsSlice.js';
 import { fetchUser } from './features/user/userSlice.js';
-import { addMessage } from './features/messages/messagesSlice.js';
+import { addMessage, fetchMessages } from './features/messages/messagesSlice.js';
+import { subscribeToMessages } from './api/messageStream.js';
 
 const App = () => {
     const { user } = useUser();
     const { getToken } = useAuth();
     const { pathname } = useLocation();
     const pathnameRef = useRef(pathname);
-
     const dispatch = useDispatch();
+    const userId = user?.id;
 
     useEffect(() => {
-        const fetchData = async () => {
-            if (user) {
-                const token = await getToken();
+        let active = true;
+        if (userId) {
+            getToken().then(token => {
+                if (!active || !token) return;
                 dispatch(fetchUser(token));
                 dispatch(fetchConnections(token));
-            }
-        };
-        fetchData();
-    }, [user, getToken, dispatch]);
+            }).catch(() => {});
+        }
+        return () => { active = false; };
+    }, [userId, getToken, dispatch]);
 
     useEffect(() => {
         pathnameRef.current = pathname;
     }, [pathname]);
 
     useEffect(() => {
-        if (!user) return;
+        if (!userId) return;
+        const controller = new AbortController();
 
-        const eventSource = new EventSource(import.meta.env.VITE_BASEURL + '/api/message/' + user.id);
-
-        eventSource.onmessage = (event) => {
-            const message = JSON.parse(event.data);
-            if (pathnameRef.current === '/messages/' + message.from_user_id._id) {
-                dispatch(addMessage(message));
-            } else {
-                toast.custom(() => <Notification message={message} />, { position: 'bottom-right' });
+        void subscribeToMessages({
+            getToken,
+            signal: controller.signal,
+            baseUrl: import.meta.env.VITE_BASEURL,
+            onMessage: message => {
+                if (message.to_user_id !== userId) return;
+                const sender = message.from_user_id;
+                const senderId = typeof sender === 'string' ? sender : sender?._id;
+                if (!senderId) return;
+                if (pathnameRef.current === '/messages/' + senderId) {
+                    dispatch(addMessage(message));
+                } else {
+                    toast.custom(t => <Notification t={t} message={message} />, { position: 'bottom-right' });
+                }
+            },
+            onReconnect: token => {
+                const match = pathnameRef.current.match(/^\/messages\/([^/]+)$/);
+                if (match) dispatch(fetchMessages({ token, userId: match[1] }));
             }
-        };
+        });
 
-        return () => eventSource.close();
-    }, [user, dispatch]);
+        return () => controller.abort();
+    }, [userId, getToken, dispatch]);
 
     return (
         <>

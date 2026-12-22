@@ -1,60 +1,50 @@
-import imagekit from "../configs/ImageKit.js";
-import fs from 'fs';
-import Message from "../Models/Message.js";
+import imagekit from '../configs/ImageKit.js';
+import fs from 'node:fs/promises';
+import Message from '../Models/Message.js';
+import { openMessageStream, publishMessage } from '../services/messageStreams.js';
 
+const profileFields = '_id full_name username profile_picture';
+const validId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 128;
 
-// Create an empty object to store SS Event connections
-const connections = {};
+export const sseController = openMessageStream;
 
-// Controller function for the SSE endpoint
-export const sseController = (req, res) => {
-    const { userId } = req.params
-    console.log('New client connected : ', userId)
-
-    // Set SSE headers
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-
-    // Add the client's response object to the connections object
-    connections[userId] = res
-
-    // Send an initial event to the client
-    res.write('data: Connected to SSE stream\n\n')
-
-    // Handle client disconnection
-    req.on('close', ()=>{
-        // Remove the client's response object from the conenctions array
-        delete connections[userId];
-        console.log('Client disconnected')
-    })
-}
-
-// Send Message
 export const sendMessage = async (req, res) => {
+    const image = req.file;
     try {
-        const { userId } = req.auth();
-        const { to_user_id, text } = req.body;
-        const image = req.file;
+        const userId = req.messageAuth?.userId;
+        const to_user_id = req.body?.to_user_id;
+        const rawText = req.body?.text ?? '';
+        if (!userId) return res.status(401).json({ success: false, message: 'Not authenticated' });
+        if (!validId(to_user_id) || typeof rawText !== 'string' || rawText.length > 5000) {
+            return res.status(400).json({ success: false, message: 'Invalid recipient or message' });
+        }
 
-        let media_url = ''
-        let message_type = image ? 'image' : 'text';
+        const text = rawText.trim();
+        if (!text && !image) {
+            return res.status(400).json({ success: false, message: 'Message cannot be empty' });
+        }
 
-        if(message_type === 'image'){
-            const fileBuffer = fs.readFileSync(image.path);
+        let media_url = '';
+        const message_type = image ? 'image' : 'text';
+
+        if (image) {
+            if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(image.mimetype) ||
+                image.size > 10 * 1024 * 1024) {
+                return res.status(400).json({ success: false, message: 'Unsupported image or image too large' });
+            }
+            const fileBuffer = await fs.readFile(image.path);
             const response = await imagekit.upload({
                 file: fileBuffer,
-                fileName: image.originalname,
+                fileName: image.originalname
             });
             media_url = imagekit.url({
                 path: response.filePath,
                 transformation: [
-                    {quality: 'auto'},
-                    {format: 'webp'},
-                    {width: '1280'}
+                    { quality: 'auto' },
+                    { format: 'webp' },
+                    { width: '1280' }
                 ]
-            })
+            });
         }
 
         const message = await Message.create({
@@ -63,54 +53,65 @@ export const sendMessage = async (req, res) => {
             text,
             message_type,
             media_url
-        })
+        });
 
-        res.json({ success: true, messages })
-        
-        // Send Message to to_user_id using SSE
-
-        const messageWithUserData = await Message.findById(message._id).populate('from_user_id');
-
-        if(connections[to_user_id]){
-            connections[to_user_id].write(`data: ${JSON.stringify(messageWithUserData)}\n\n`)
+        // A notification failure must not undo a successful database write.
+        try {
+            const populated = await Message.findById(message._id)
+                .populate('from_user_id', profileFields)
+                .lean();
+            if (populated) publishMessage(to_user_id, populated);
+        } catch {
+            console.warn('[Connect] Message saved, live delivery unavailable.');
         }
 
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message });
+        return res.json({ success: true, message });
+    } catch {
+        console.error('[Connect] Message send failed.');
+        return res.status(500).json({ success: false, message: 'Could not send message' });
+    } finally {
+        if (image?.path) await fs.unlink(image.path).catch(() => {});
     }
-}
+};
 
-// Get Chat Messages
 export const getChatMessages = async (req, res) => {
     try {
-        const { userId } = req.auth();
-        const { to_user_id } = req.body;
+        const userId = req.messageAuth?.userId;
+        const to_user_id = req.body?.to_user_id;
+        if (!userId) return res.status(401).json({ success: false, message: 'Not authenticated' });
+        if (!validId(to_user_id)) return res.status(400).json({ success: false, message: 'Invalid recipient' });
 
         const messages = await Message.find({
             $or: [
-                {from_user_id: userId, to_user_id},
-                {from_user_id: to_user_id, to_user_id: userId},
+                { from_user_id: userId, to_user_id },
+                { from_user_id: to_user_id, to_user_id: userId }
             ]
-        }).sort({created_at: -1 })
-        //mark messages as seen
-        await Message.updateMany({from_user_id: to_user_id, to_user_id: userId}, {seen: true})
+        }).sort({ createdAt: 1 });
 
-        res.json({ success: true, messages });
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message });
+        await Message.updateMany({
+            from_user_id: to_user_id,
+            to_user_id: userId,
+            seen: false
+        }, { seen: true });
+
+        return res.json({ success: true, messages });
+    } catch {
+        console.error('[Connect] Chat history unavailable.');
+        return res.status(500).json({ success: false, message: 'Could not retrieve messages' });
     }
-}
+};
 
-    export const getUserRecentMessages = async (req ,res) => {
-        try {
-            const { userId } = req.auth();
-            const messages = await Message.find({to_user_id: userId}).populate('from_user_id to_user_id').sort({ created_at: -1 });
+export const getUserRecentMessages = async (req, res) => {
+    try {
+        const userId = req.messageAuth?.userId;
+        if (!userId) return res.status(401).json({ success: false, message: 'Not authenticated' });
 
-        res.json({ success: true, messages });
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message });
+        const messages = await Message.find({ to_user_id: userId })
+            .populate('from_user_id to_user_id', profileFields)
+            .sort({ createdAt: -1 });
+        return res.json({ success: true, messages });
+    } catch {
+        console.error('[Connect] Recent messages unavailable.');
+        return res.status(500).json({ success: false, message: 'Could not retrieve recent messages' });
     }
-}
+};

@@ -1,11 +1,24 @@
-export const protect = async (req, res, next) => {
+import { getAuth } from '@clerk/express';
+
+export const protect = (req, res, next) => {
     try {
-        const {userId} = await req.auth();
-        if(!userId){
-            return res.json({success: false, message: "not authenticated"   })
+        const auth = getAuth(req);
+        if (!auth.userId || !auth.sessionId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Not authenticated'
+            });
         }
-        next()
-    } catch (error) {
-        res.json({success: false, message: error.message   })
+
+        req.messageAuth = {
+            userId: auth.userId,
+            expiresAt: Number(auth.sessionClaims?.exp || 0) * 1000
+        };
+        next();
+    } catch {
+        return res.status(401).json({
+            success: false,
+            message: 'Not authenticated'
+        });
     }
-}
+};
